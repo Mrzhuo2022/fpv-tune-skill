@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "note": "Hardware-aware scaling model for tuning migration. Reference craft = 5-inch freestyle quad. All factors are clamped before use; the safety engine clamps again afterwards.",
+    "reference_prop_in": 5.0,
+    "reference_frame_in": 5.0
+  },
+  "prop_inertia": {
+    "desc_zh": "桨径→旋翼惯量→P/D 平衡",
+    "note": "Bigger props = more inertia per motor: needs less P, more D. ~4-5% per inch of prop diameter.",
+    "p_factor_per_in": -0.045,
+    "i_factor_per_in": -0.015,
+    "d_factor_per_in": 0.05,
+    "dmin_factor_per_in": 0.05,
+    "clamp": [0.65, 1.4]
+  },
+  "auw_inertia": {
+    "desc_zh": "全重（相对同尺寸典型重量）→整体增益",
+    "note": "Heavier than typical for its size = more inertia everywhere: slightly lower P. exponent keeps the effect gentle.",
+    "exponent": 0.3,
+    "clamp": [0.8, 1.2]
+  },
+  "rpm_noise_shift": {
+    "desc_zh": "KV×电压→转速→噪声频段→滤波截止",
+    "note": "Motor noise frequency tracks RPM. Higher KV*S = noise moves up = filter cutoffs can move up (lighter filtering, less delay). Lower = must move down (heavier filtering).",
+    "params": ["rpm_filter_min_hz", "rpm_filter_lpf_hz", "dyn_notch_min_hz", "dyn_notch_max_hz",
+               "gyro_lpf1_dyn_min_hz", "gyro_lpf1_dyn_max_hz", "gyro_lpf1_static_hz", "gyro_lpf2_static_hz",
+               "dterm_lpf1_dyn_min_hz", "dterm_lpf1_dyn_max_hz", "dterm_lpf1_static_hz", "dterm_lpf2_static_hz"],
+    "exponent": 0.8,
+    "clamp": [0.6, 1.6]
+  },
+  "style_shift": {
+    "desc_zh": "用途差异→rates/TPA/前馈平滑",
+    "race": {"tpa_rate": 70, "feedforward_smooth_factor": 55},
+    "cinematic": {"feedforward_smooth_factor": 75, "tpa_rate": 55},
+    "longrange": {"tpa_rate": 60}
+  },
+  "scale_clamp": [0.65, 1.4],
+  "never_migrate": [
+    "motor_poles", "vbat_*", "bat_capacity", "current_meter", "battery_meter",
+    "board_name", "map", "serial", "resource", "dma", "timer", "feature"
+  ],
+  "never_migrate_note": "硬件相关项（校准、电调协议、资源映射等）绝不跨机迁移——这是'硬拷贝参数炸机'的头号来源"
+}

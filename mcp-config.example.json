@@ -1,0 +1,37 @@
+{
+  "_comment": "可选集成：fpv-tune MCP server 注册示例。仅当宿主客户端没有 shell 能力（如 Claude Desktop 桌面对话、claude.ai）或想作为独立服务集成时才需要——能力与 CLI（fpv-tune）完全一致。ZCode 放 ~/.zcode/cli/config.json 的 mcp.servers；Claude Desktop 放 claude_desktop_config.json 的 mcpServers（去掉外层 mcp 包裹）。Windows 上 command 建议写绝对路径或 fpv-tune-mcp.exe。",
+
+  "zcode": {
+    "mcp": {
+      "servers": {
+        "fpv-tune": {
+          "type": "stdio",
+          "command": "fpv-tune-mcp",
+          "args": [],
+          "enabled": true
+        }
+      }
+    }
+  },
+
+  "claude_desktop": {
+    "mcpServers": {
+      "fpv-tune": {
+        "command": "fpv-tune-mcp",
+        "args": []
+      }
+    }
+  },
+
+  "zcode_with_venv_windows": {
+    "mcp": {
+      "servers": {
+        "fpv-tune": {
+          "type": "stdio",
+          "command": "D:\\envs\\fpv\\.venv\\Scripts\\fpv-tune-mcp.exe",
+          "args": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,457 @@
+{
+  "meta": {
+    "note": "Natural-language symptom knowledge base. patterns are regex (case-insensitive) matching colloquial Chinese/English descriptions. adjustments use {op: scale|delta|set, value}. All steps are additionally clamped by the safety engine."
+  },
+  "symptoms": [
+    {
+      "id": "no_arm",
+      "name_zh": "无法解锁 / 禁止解锁",
+      "risk": "medium",
+      "patterns": [
+        "(无法|没法|不能|不让|解不了).{0,4}(解锁|arm|起飞)",
+        "解锁不了",
+        "解不了锁",
+        "解锁失败",
+        "cannot arm",
+        "can't arm",
+        "won.t arm",
+        "arming disabled"
+      ],
+      "causes": [
+        {
+          "id": "no_arm",
+          "confidence": 0.75,
+          "name_zh": "触发了解锁限制或接收机条件异常",
+          "explanation_zh": "拆桨，提供 Betaflight CLI 的 status 输出与 Arming disable flags。按固件版本解释限制原因。"
+        }
+      ],
+      "triage_steps": [
+        "拆桨，提供 Betaflight CLI 的 status 输出与 Arming disable flags。按固件版本解释限制原因。",
+        "对照 Receiver 和 Modes 页面检查通道、油门低位与 ARM 开关状态。"
+      ],
+      "questions": [
+        "Betaflight CLI 的 status 显示哪些禁止解锁标志？"
+      ]
+    },
+    {
+      "id": "link_loss",
+      "name_zh": "遥控失联 / Failsafe",
+      "risk": "high",
+      "patterns": [
+        "遥控.{0,8}(断联|断连|失联|掉线|掉链|失灵|没反应|丢信号|失控)",
+        "接收机.{0,6}(掉线|断连|丢包|失联)",
+        "(rxloss|rx lost|failsafe|失控保护|失联返航)"
+      ],
+      "causes": [
+        {
+          "id": "link_loss",
+          "confidence": 0.75,
+          "name_zh": "遥控链路、电源或 Failsafe 触发",
+          "explanation_zh": "检查黑盒中的 RX 信号、RSSI/LQ（有记录时）和最后事件，核对接收机天线、插头与供电。"
+        }
+      ],
+      "triage_steps": [
+        "检查黑盒中的 RX 信号、RSSI/LQ（有记录时）和最后事件，核对接收机天线、插头与供电。",
+        "在拆桨的台架状态下，按当前固件的 Failsafe 流程验证接收端表现。"
+      ],
+      "questions": [
+        "当时只有遥控掉线，还是图传和飞控也同时重启？"
+      ],
+      "stop_warn": "发生飞行失联或 Failsafe 时先停飞。完成接收机供电、天线和链路排查后再恢复试飞。"
+    },
+    {
+      "id": "esc_desync",
+      "name_zh": "电机失步或飞行中掉转",
+      "risk": "high",
+      "patterns": [
+        "电调.{0,6}(失步|不同步|过流)",
+        "(电机|马达).{0,8}(失步|停转|掉转|抽停)",
+        "desync",
+        "motor stall"
+      ],
+      "causes": [
+        {
+          "id": "esc_desync",
+          "confidence": 0.75,
+          "name_zh": "电机、电调、接点或负载异常",
+          "explanation_zh": "在已录日志里对照同一时刻的电机指令、eRPM 和电池电压，区分转速掉落与电机指令降低。"
+        }
+      ],
+      "triage_steps": [
+        "在黑盒查看器对照同一时刻的电机指令、eRPM 和电池电压，区分转速掉落与电机指令降低。",
+        "断电后检查桨、轴承、电机线和 ESC 焊点，并核对电机、桨与 ESC 规格。"
+      ],
+      "questions": [
+        "单个电机掉转，还是多个电机一起掉转？"
+      ],
+      "stop_warn": "飞行中电机掉转或疑似失步时先停飞，断电检查电机和电调。"
+    },
+    {
+      "id": "power_reset",
+      "name_zh": "掉电、重启或压降",
+      "risk": "high",
+      "patterns": [
+        "飞控.{0,6}(重启|断电|掉电)",
+        "飞行中.{0,6}(断电|掉电|重启)",
+        "电池.{0,6}(压降|过热|鼓包)",
+        "(brownout|voltage sag)"
+      ],
+      "causes": [
+        {
+          "id": "power_reset",
+          "confidence": 0.75,
+          "name_zh": "电池、电源接点或稳压供电异常",
+          "explanation_zh": "对照电池电压、电流、飞控重启时间与电池型号。停桨断电后检查电池、插头、焊点和稳压供电。"
+        }
+      ],
+      "triage_steps": [
+        "对照电池电压、电流、飞控重启时间与电池型号。停桨断电后检查电池、插头、焊点和稳压供电。"
+      ],
+      "questions": [
+        "黑盒是正常结束，还是在异常时突然中断？"
+      ],
+      "stop_warn": "遇到飞控重启、断电或电池鼓包时先停飞并检查供电。"
+    },
+    {
+      "id": "video_link",
+      "name_zh": "图传信号 / OSD",
+      "risk": "medium",
+      "patterns": [
+        "图传.{0,8}(黑屏|没画面|掉线|卡顿|花屏|延迟)",
+        "(画面|眼镜).{0,8}(黑屏|黑了|全黑|没画面)",
+        "无图传",
+        "(没有|没|丢失)\\s*OSD",
+        "vtx.{0,6}(drop|offline|no signal)"
+      ],
+      "causes": [
+        {
+          "id": "video_link",
+          "confidence": 0.75,
+          "name_zh": "图传、摄像头、供电或 OSD 通道异常",
+          "explanation_zh": "确认是画面与 OSD 同时消失，还是仅 OSD 消失。核对模拟、DJI、Walksnail 或 HDZero 对应的供电、信号线和协议。"
+        }
+      ],
+      "triage_steps": [
+        "如果机体仍在空中且遥控有效，保持安全控制并尽快降落。",
+        "确认是画面与 OSD 同时消失，还是仅 OSD 消失。核对模拟、DJI、Walksnail 或 HDZero 对应的供电、信号线和协议。",
+        "记录异常时 OSD、接收机和飞控是否还工作，以区分图传链路和整机供电。"
+      ],
+      "questions": [
+        "出问题的是图传画面、OSD，还是遥控也同时失联？"
+      ]
+    },
+    {
+      "id": "hold_mode",
+      "name_zh": "Angle / Horizon / 定高与定位",
+      "risk": "medium",
+      "patterns": [
+        "(ANGLE|HORIZON).{0,8}(漂|偏|不平|不稳)",
+        "(定高|定点|位置保持|高度保持).{0,8}(漂|偏|掉|不稳|失效)",
+        "(poshold|althold).{0,8}(drift|fault|fail)"
+      ],
+      "causes": [
+        {
+          "id": "hold_mode",
+          "confidence": 0.75,
+          "name_zh": "飞行模式、姿态校准或定位传感器条件异常",
+          "explanation_zh": "确认复现时的飞行模式和相应传感器状态，再检查机体水平、重心、气压计/GPS 或定位源。"
+        }
+      ],
+      "triage_steps": [
+        "确认复现时的飞行模式和相应传感器状态，再检查机体水平、重心、气压计/GPS 或定位源。",
+        "若问题只出现在某一模式，提供该模式下的告警和黑盒片段。"
+      ],
+      "questions": [
+        "仅在 Angle、Horizon 或某个保持模式复现，还是 Acro 下也会？"
+      ]
+    },
+    {
+      "id": "low_throttle_osc",
+      "name_zh": "低油门抖动或收油掉姿态",
+      "risk": "medium",
+      "patterns": ["(低|小)油门.{0,8}(抖|震|晃|掉)", "收油.{0,6}(抖|偏|掉|晃)", "low throttle.{0,8}(wobble|shak|vibrat)"],
+      "causes": [
+        {"id": "low_throttle_osc", "confidence": 0.55, "name_zh": "低转速、振动或下落气流", "explanation_zh": "悬停、小油门与下落桨洗需要用不同飞行动作区分。"}
+      ],
+      "triage_steps": ["确认在平飞小油门、收油瞬间或下落时出现。结合已有低油门日志与机械检查，核对各电机转速和振动。"],
+      "questions": ["只在下落时抖，还是平飞小油门也抖？"]
+    },
+    {
+      "id": "video_vibration",
+      "name_zh": "录像果冻或画面震动",
+      "risk": "low",
+      "patterns": ["果冻", "录像.{0,8}(抖|震)", "jello effect"],
+      "causes": [
+        {"id": "video_vibration", "confidence": 0.60, "name_zh": "相机支座或机体振动", "explanation_zh": "相机减震、镜头固定、桨和机架振动都可能影响录像。"}
+      ],
+      "triage_steps": ["比对录像与陀螺仪日志的异常时刻。先检查相机固定、减震和桨，再确认是否有相同频率的机体振动。"],
+      "questions": ["问题出现在眼镜画面、机载录像，还是两者都有？"]
+    },
+    {
+      "id": "rates_feel",
+      "name_zh": "Rates 手感或最大角速度",
+      "risk": "low",
+      "patterns": ["一(碰|拨|推|打).{0,4}杆.{0,5}(就翻|太灵|过敏)", "摇杆.{0,4}(太灵|过敏)", "最大角速度", "rates.{0,8}(sensitive|slow|灵|慢)"],
+      "causes": [
+        {"id": "rates_feel", "confidence": 0.55, "name_zh": "Rates 曲线与目标手感不同", "explanation_zh": "中心灵敏度、最大角速度和 Expo 影响不同杆量位置。"}
+      ],
+      "triage_steps": ["记录当前 Rates 类型、档位和各轴曲线。先区分中心太灵与满杆速度过高，再核对对应项。"],
+      "questions": ["小杆量位置太灵，还是满杆翻转太快？"]
+    },
+    {
+      "id": "electrical_damage",
+      "name_zh": "冒烟或焦味",
+      "risk": "high",
+      "patterns": ["冒烟", "焦味", "烧焦", "smok(e|ing)", "burnt smell"],
+      "causes": [
+        {"id": "electrical_damage", "confidence": 0.8, "name_zh": "电气或机械故障", "explanation_zh": "检查电机、电调、电源线与焊点"}
+      ],
+      "adjustments": [],
+      "questions": [],
+      "stop_warn": "出现冒烟或焦味时，请立即停飞并在安全时断电。检查电机、电调、电源线与焊点，排除故障前不要再次上电试飞"
+    },
+    {
+      "id": "motors_hot",
+      "name_zh": "电机发烫",
+      "risk": "high",
+      "patterns": [
+        "电机.{0,6}(烫|热|发热|滚烫|冒烟)", "(烫|热)得.{0,8}(煎蛋|煮蛋|烙饼)", "电机.{0,10}煮鸡蛋",
+        "motor.{0,12}(hot|warm|heat|cooking|burn)", "(esc|电调).{0,6}(烫|热|hot)"
+      ],
+      "causes": [
+        {"id": "d_noise_amplified", "confidence": 0.55, "name_zh": "滤波不足，D 项把噪声放大灌进电机", "explanation_zh": "D 项天然放大陀螺仪高频噪声；滤波太轻时电机线圈收到大量高频抖动信号，电能变成热量。最常见也最危险"},
+        {"id": "d_too_high", "confidence": 0.25, "name_zh": "D 增益过高", "explanation_zh": "即使滤波正常，过高的 D 仍会放大残余噪声"},
+        {"id": "prop_unbalance", "confidence": 0.15, "name_zh": "机械问题（桨不平衡/轴承/螺丝松动）", "explanation_zh": "机械振动源让噪声水平整体抬高，先换桨/紧螺丝再谈参数"},
+        {"id": "motor_mismatch", "confidence": 0.05, "name_zh": "电机/电调与桨不匹配", "explanation_zh": "大桨配高KV电机电流过大"}
+      ],
+      "adjustments": [],
+      "questions": ["四个电机都烫，还是只有一两个烫？（个别烫优先查机械/电调问题）", "飞行多久后开始发烫？（起飞 30 秒内就烫通常是滤波/噪声问题）"],
+      "stop_warn": "电机发烫有烧毁风险：请先降落断电。检查电机是否顺滑转动、桨叶有无缺损，并核对电调和接线。排除故障后再考虑调参"
+    },
+    {
+      "id": "bounce_back",
+      "name_zh": "翻滚后回弹（翻完弹回来）",
+      "risk": "medium",
+      "patterns": [
+        "翻(滚|转|筋斗).{0,8}(弹|回弹|反弹|跳|抽)", "(翻|roll|flip).{0,15}(bounce|bounceback)", "停杆.{0,6}(弹|晃|荡)",
+        "翻完.{0,10}(回|弹)", "bounce.{0,15}(back|flip|roll)", "back.?to.?back.{0,20}(bounce|rebound)"
+      ],
+      "causes": [
+        {"id": "d_too_low", "confidence": 0.45, "name_zh": "D 不足", "explanation_zh": "D 项负责'刹车'，翻转结束停杆时刹不住会往反方向弹"},
+        {"id": "iterm_windup_flip", "confidence": 0.25, "name_zh": "翻转中 I 积累过多", "explanation_zh": "iterm_relax 在长翻转中覆盖不全，I 积累导致翻转后回摆"},
+        {"id": "ff_boost_high", "confidence": 0.2, "name_zh": "前馈 boost 过高", "explanation_zh": "ff_boost 在快速停杆时产生反向冲击"},
+        {"id": "p_too_high", "confidence": 0.1, "name_zh": "P 过高", "explanation_zh": "高 P 配低 D 的失衡组合"}
+      ],
+      "adjustments": [
+        {"param": "roll_d_gain", "op": "scale", "value": 1.15, "reason": "增加刹车力度，抑制翻转结束的回弹"},
+        {"param": "d_min_roll", "op": "scale", "value": 1.15, "reason": "同步小幅提高平稳飞行时的基础阻尼"},
+        {"param": "feedforward_boost", "op": "scale", "value": 0.7, "reason": "降低停杆时的前馈反向冲击"},
+        {"param": "iterm_relax_cutoff", "op": "delta", "value": 5, "reason": "放宽 I 松弛覆盖频段，减少翻转中的 I 积累"}
+      ],
+      "questions": ["回弹出现在所有轴还是主要在横滚/俯仰？", "黑盒日志里翻转后 gyro 是否出现反方向的尖峰？"]
+    },
+    {
+      "id": "overshoot",
+      "name_zh": "过冲/打杆过头（冲过去再拉回来）",
+      "risk": "medium",
+      "patterns": [
+        "过冲", "冲过头", "(打杆|杆量).{0,6}(过头|超过)", "停不下来", "overshoot", "over.?shoot",
+        "超过.{0,6}(目标|指令)", "荡秋千"
+      ],
+      "causes": [
+        {"id": "d_too_low", "confidence": 0.5, "name_zh": "D 不足", "explanation_zh": "响应冲过目标后缺乏阻尼拉回"},
+        {"id": "ff_too_high", "confidence": 0.25, "name_zh": "前馈过强", "explanation_zh": "前馈让响应更激进，过头时表现为过冲"},
+        {"id": "p_too_high", "confidence": 0.25, "name_zh": "P 过高", "explanation_zh": "P 太高驱动过冲并伴随振荡"}
+      ],
+      "adjustments": [
+        {"param": "roll_d_gain", "op": "scale", "value": 1.15, "reason": "增加阻尼抑制过冲"},
+        {"param": "pitch_d_gain", "op": "scale", "value": 1.15, "reason": "俯仰同步"},
+        {"param": "feedforward_boost", "op": "scale", "value": 0.7, "reason": "若前馈是主因，降 boost 立竿见影"}
+      ],
+      "questions": ["过冲后是稳定停住（偏 D/前馈问题）还是来回振荡（偏 P 问题）？"]
+    },
+    {
+      "id": "high_freq_osc",
+      "name_zh": "高频抖动/电机嘶叫",
+      "risk": "high",
+      "patterns": [
+        "(高频|快速|剧烈).{0,4}(抖|震|振|颤)", "(嗡|嘶|吱|咝).{0,4}(叫|鸣|响)", "马达.{0,4}(叫|嗡)",
+        "(抖|震|颤).{0,8}(得厉害|个不停)", "(high.?freq|fast).{0,10}(oscillat|vibrat|jitter)", "scream", "squeal"
+      ],
+      "causes": [
+        {"id": "p_too_high", "confidence": 0.5, "name_zh": "P 过高", "explanation_zh": "P 过高是高频振荡的头号原因，通常伴随电机噪声变大"},
+        {"id": "noise_in_loop", "confidence": 0.3, "name_zh": "噪声进入控制回路（滤波不足/机械振动）", "explanation_zh": "噪声被 P/D 放大形成高频自激"},
+        {"id": "d_too_high", "confidence": 0.2, "name_zh": "D 过高放大噪声", "explanation_zh": "D 过高时即使滤波正常也可能自激"}
+      ],
+      "adjustments": [
+        {"param": "roll_p_gain", "op": "scale", "value": 0.85, "reason": "降低驱动力，优先消除高频自激"},
+        {"param": "pitch_p_gain", "op": "scale", "value": 0.85, "reason": "俯仰同步"},
+        {"param": "yaw_p_gain", "op": "scale", "value": 0.85, "reason": "偏航嘶叫通常是 yaw P 过高"}
+      ],
+      "stop_warn": "出现剧烈抖动或电机持续嘶叫时，请降落停飞，断电后检查桨、电机和机架",
+      "questions": ["抖动出现在悬停还是机动中？", "声音来自全部电机还是个别电机？", "桨是否平衡过、机架螺丝是否紧固？"]
+    },
+    {
+      "id": "low_freq_wobble",
+      "name_zh": "低频晃动/慢速摆动",
+      "risk": "low",
+      "patterns": [
+        "(低频|慢).{0,4}(晃|摆|摇|荡)", "(晃|摆|摇).{0,6}(来|去|不停)", "慢悠悠.{0,4}(晃|摆)", "wobble", "slow.{0,6}(oscillat|wobble)"
+      ],
+      "causes": [
+        {"id": "p_too_low", "confidence": 0.5, "name_zh": "P 不足", "explanation_zh": "控制力度不够，机身缓慢摆动难以收敛"},
+        {"id": "i_too_low", "confidence": 0.2, "name_zh": "I 不足导致姿态漂移", "explanation_zh": "积分不足使姿态缓慢偏离"},
+        {"id": "soft_mount", "confidence": 0.3, "name_zh": "减震/机架问题", "explanation_zh": "飞控减震不良引入低频结构振动"}
+      ],
+      "adjustments": [
+        {"param": "roll_p_gain", "op": "scale", "value": 1.1, "reason": "提升控制力度收敛慢摆动"},
+        {"param": "pitch_p_gain", "op": "scale", "value": 1.1, "reason": "俯仰同步"}
+      ],
+      "questions": ["晃动是绕某个轴还是整体飘？", "更换减震棉/重新紧固飞控后是否改善？"]
+    },
+    {
+      "id": "propwash",
+      "name_zh": "桨洗抖动（快速下落/翻转后抖）",
+      "risk": "medium",
+      "patterns": [
+        "桨洗", "洗桨", "(掉|落).{0,8}(抖|震|晃)", "prop.?wash", "washout", "下坠.{0,6}(抖|晃)", "瀑布.{0,4}(抖|晃)"
+      ],
+      "causes": [
+        {"id": "pd_imbalance", "confidence": 0.4, "name_zh": "P/D 失衡（P 偏高 D 偏低）", "explanation_zh": "进入自身下洗气流时姿态被扰动，需要足够的 D 来快速抑制"},
+        {"id": "filter_delay", "confidence": 0.35, "name_zh": "滤波过重导致响应延迟", "explanation_zh": "滤波延迟让控制器看到的是过去的状态，出洗流后收敛慢"},
+        {"id": "i_windup", "confidence": 0.25, "name_zh": "I 在扰动中饱和", "explanation_zh": "iterm_relax 设置不当导致洗流中 I 积累"}
+      ],
+      "adjustments": [
+        {"param": "roll_d_gain", "op": "scale", "value": 1.15, "reason": "更强的 D 帮助快速抑制洗流扰动"},
+        {"param": "pitch_d_gain", "op": "scale", "value": 1.15, "reason": "俯仰同步"},
+        {"param": "roll_p_gain", "op": "scale", "value": 0.92, "reason": "小幅下调 P 改善 P/D 平衡"}
+      ],
+      "questions": ["抖动是垂直下落时（桨洗）还是翻转后（回弹）？", "日志中洗流段 axisI 是否饱和？"]
+    },
+    {
+      "id": "mushy",
+      "name_zh": "软绵绵/发面/不跟手",
+      "risk": "low",
+      "patterns": [
+        "软绵绵", "发面", "(很|太|有点)软", "(不|不够)(跟手|跟杆|犀利|锐利)", "mushy", "mush", "floaty", "soft.{0,8}(feel|response)"
+      ],
+      "causes": [
+        {"id": "d_too_high", "confidence": 0.45, "name_zh": "D 过高（响应被抑制）", "explanation_zh": "过高的 D 让动作变得迟钝绵软"},
+        {"id": "ff_too_low", "confidence": 0.35, "name_zh": "前馈不足", "explanation_zh": "打杆初期响应迟滞，杆感发虚"},
+        {"id": "filter_too_heavy", "confidence": 0.2, "name_zh": "滤波过重", "explanation_zh": "过重的滤波引入延迟，整体响应变慢"}
+      ],
+      "adjustments": [
+        {"param": "roll_d_gain", "op": "scale", "value": 0.88, "reason": "释放被过度抑制的响应"},
+        {"param": "roll_f_gain", "op": "scale", "value": 1.12, "reason": "提升前馈改善打杆初段跟手度"},
+        {"param": "pitch_f_gain", "op": "scale", "value": 1.12, "reason": "俯仰同步"}
+      ],
+      "questions": ["是从换机/恢复参数后开始的，还是逐渐出现的？", "打杆瞬间延迟明显（偏前馈）还是整体动作钝（偏 D/滤波）？"]
+    },
+    {
+      "id": "angle_drift",
+      "name_zh": "角度漂移/不回水平",
+      "risk": "medium",
+      "patterns": [
+        "(角度|姿态).{0,6}(漂|偏|跑|歪)", "不回(水平|中)", "回中.{0,6}(慢|差)", "(漂|偏)移", "drift", "won'?t.{0,8}(level|hold)"
+      ],
+      "causes": [
+        {"id": "flight_mode", "confidence": 0.55, "name_zh": "水平模式或模式预期", "explanation_zh": "Acro 松杆时目标角速度归零。自动回水平依赖 Angle 等模式与姿态校准。"},
+        {"id": "imu_calib", "confidence": 0.25, "name_zh": "加速度计校准问题", "explanation_zh": "校准面不水平导致固有偏差"},
+        {"id": "cg_off", "confidence": 0.2, "name_zh": "重心偏移", "explanation_zh": "重心不在中心导致某些电机持续补偿"}
+      ],
+      "triage_steps": ["确认飞行模式。Acro 松杆时目标角速度归零，Angle 才会自动回水平。若在 Angle 下持续偏向一侧，先排查水平校准、飞控方向和重心。"],
+      "questions": ["静置在水平面上重新校准加速度计后是否改善？", "漂移方向固定吗（固定方向偏校准/重心，随机偏 I）？"]
+    },
+    {
+      "id": "yaw_slide",
+      "name_zh": "转弯甩尾/偏航打滑",
+      "risk": "medium",
+      "patterns": [
+        "甩尾", "(转弯|拐弯).{0,8}(滑|甩|偏)", "偏航.{0,6}(滑|甩|跟不上)", "yaw.{0,10}(slide|slip|slow|lag)", "机头.{0,6}(跟不上|拖)"
+      ],
+      "causes": [
+        {"id": "yaw_i_low", "confidence": 0.5, "name_zh": "偏航 I 不足", "explanation_zh": "yaw I 不足时机头在转弯中被气流拖偏"},
+        {"id": "yaw_p_low", "confidence": 0.3, "name_zh": "偏航 P 不足", "explanation_zh": "偏航响应力度不够"},
+        {"id": "yaw_ff_low", "confidence": 0.2, "name_zh": "偏航前馈不足", "explanation_zh": "打舵初期偏航迟滞"}
+      ],
+      "adjustments": [
+        {"param": "yaw_i_gain", "op": "scale", "value": 1.2, "reason": "增强机头保持，转弯不甩尾的最直接手段"},
+        {"param": "yaw_p_gain", "op": "scale", "value": 1.1, "reason": "小幅提升偏航响应力度"}
+      ],
+      "questions": ["甩尾只在激烈转弯出现还是平飞也慢慢歪头？"]
+    },
+    {
+      "id": "spin_uncontrolled",
+      "name_zh": "自旋/不受控旋转",
+      "risk": "high",
+      "patterns": [
+        "自旋", "自己转", "不受控.{0,4}转", "失控", "侧翻", "打转", "spin(ning)? (out|uncontrolled)", "cartwheel"
+      ],
+      "causes": [
+        {"id": "yaw_i_very_low", "confidence": 0.35, "name_zh": "偏航 I 严重不足", "explanation_zh": "松油门/快速动作中机头自己转"},
+        {"id": "mech_failure", "confidence": 0.4, "name_zh": "机械/电气故障（桨裂、电机失速、电调不同步）", "explanation_zh": "单侧推力异常导致持续旋转，参数无法解决"},
+        {"id": "motor_order", "confidence": 0.25, "name_zh": "电机序号/转向配置错误", "explanation_zh": "新装机常见：电机顺序或方向错，一解锁就转"}
+      ],
+      "adjustments": [
+        {"param": "yaw_i_gain", "op": "scale", "value": 1.25, "reason": "若排除机械问题，补充偏航 I"}
+      ],
+      "questions": ["是起飞瞬间就转还是飞行中逐渐出现？", "拆桨检查：四个电机空转是否都顺滑、声音正常？"],
+      "stop_warn": "自旋可能是硬件故障（桨/电机/电调）。请拆桨后在地面测试电机，确认无机械问题后再试飞。带着故障硬飞会炸机"
+    },
+    {
+      "id": "throttle_osc",
+      "name_zh": "大油门才抖（小油门正常）",
+      "risk": "medium",
+      "patterns": [
+        "(大|全|高)油门.{0,8}(抖|震|晃|荡)", "油门.{0,4}(大|高|满).{0,4}(抖|震)", "一给油.{0,6}(抖|震|嗡)", "full.{0,6}throttle.{0,10}(oscillat|shak|vibrat)"
+      ],
+      "causes": [
+        {"id": "tpa_insufficient", "confidence": 0.6, "name_zh": "TPA（油门 PID 衰减）不足", "explanation_zh": "大油门时噪声与增益本就上升，TPA 不足导致只在高油门振荡。这是'只有大油门抖'的头号原因"},
+        {"id": "noise_throttle_correlated", "confidence": 0.3, "name_zh": "电机噪声随转速上升进入回路", "explanation_zh": "RPM 滤波缺失或失效时噪声随转速增强"},
+        {"id": "props_singing", "confidence": 0.1, "name_zh": "高速下桨叶气动噪声", "explanation_zh": "部分桨高速啸叫属正常，需与振荡区分"}
+      ],
+      "adjustments": [
+        {"param": "tpa_rate", "op": "delta", "value": 10, "reason": "提高 TPA 抑制高油门振荡，优先于全面降 PID"},
+        {"param": "tpa_breakpoint", "op": "delta", "value": -50, "reason": "TPA 提前介入（若 tpa_rate 提升后仍有残留）"}
+      ],
+      "questions": ["抖动从多大油门开始？（对照 tpa_breakpoint 附近）", "RPM 滤波是否开启（双向 DShot）？"]
+    },
+    {
+      "id": "laggy_sticks",
+      "name_zh": "打杆延迟/响应慢半拍",
+      "risk": "low",
+      "patterns": [
+        "(延迟|延时|滞后|慢半拍)", "响应慢", "(跟|追)不上.{0,4}(杆|手)", "laggy", "delay(ed)?.{0,8}(response|stick)", "input.{0,6}lag"
+      ],
+      "causes": [
+        {"id": "ff_too_low", "confidence": 0.5, "name_zh": "前馈不足", "explanation_zh": "P 需要误差才输出，前馈直接预判杆量；不足时打杆总有迟滞"},
+        {"id": "p_too_low", "confidence": 0.3, "name_zh": "P 不足", "explanation_zh": "整体响应力度不够"},
+        {"id": "rc_link", "confidence": 0.2, "name_zh": "遥控链路延迟（接收机/协议）", "explanation_zh": "ELRS 等链路设置不当引入固定延迟，参数无法修复"}
+      ],
+      "adjustments": [
+        {"param": "roll_f_gain", "op": "scale", "value": 1.15, "reason": "前馈直接决定打杆初段响应"},
+        {"param": "pitch_f_gain", "op": "scale", "value": 1.15, "reason": "俯仰同步"},
+        {"param": "roll_p_gain", "op": "scale", "value": 1.08, "reason": "小幅提升 P 配合"}
+      ],
+      "questions": ["遥控接收机协议是什么（ELRS 的 packet rate 设置）？", "延迟感在所有速度还是快速打杆时明显？"]
+    },
+    {
+      "id": "stick_jitter",
+      "name_zh": "快速打杆时抽搐/毛刺",
+      "risk": "low",
+      "patterns": [
+        "(打杆|杆量|操作).{0,6}(抽|毛刺|抖|颤)", "快速.{0,4}(打|动)杆.{0,6}(抖|抽)", "jitter", "twitch(y)?", "spike"
+      ],
+      "causes": [
+        {"id": "ff_jitter", "confidence": 0.5, "name_zh": "前馈放大遥控杆抖动", "explanation_zh": "遥控杆微小抖动被高前馈放大，feedforward_jitter_factor 用来抑制它"},
+        {"id": "rc_noise", "confidence": 0.3, "name_zh": "遥控链路噪声/低分辨率", "explanation_zh": "接收机信号本身带抖动"},
+        {"id": "ff_smooth_low", "confidence": 0.2, "name_zh": "前馈平滑不足", "explanation_zh": "前馈曲线不够顺滑"}
+      ],
+      "adjustments": [
+        {"param": "feedforward_jitter_factor", "op": "delta", "value": 3, "reason": "专门抑制杆抖动被前馈放大"},
+        {"param": "feedforward_smooth_factor", "op": "delta", "value": 5, "reason": "提升前馈平滑度"}
+      ],
+      "questions": ["抽搐只在快速打杆时出现？悬停时是否完全正常？"]
+    }
+  ]
+}

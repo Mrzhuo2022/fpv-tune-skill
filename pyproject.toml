@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fpv-tune"
+version = "0.4.0"
+description = "FPV drone (Betaflight) tuning skill: blackbox log analysis, hardware-aware tuning migration, symptom diagnosis - MCP server + CLI, one core"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "fpv-tune-skill" }]
+keywords = ["fpv", "drone", "betaflight", "pid-tuning", "mcp", "blackbox"]
+dependencies = [
+    "typer>=0.12",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+bbl = ["orangebox>=0.5,<1"]
+mcp = ["mcp>=1.2,<3"]
+dev = ["pytest>=8.0", "skills-ref>=0.1.1"]
+
+[project.scripts]
+fpv-tune = "fpv_tune.cli:main"
+fpv-tune-mcp = "fpv_tune.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fpv_tune"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/fpv_tune", "SKILL.md", "LICENSE", "references", "assets", "scripts", "tests", "README.md", "mcp-config.example.json"]
+exclude = ["**/__pycache__", "**/*.pyc", "**/.pytest_cache"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

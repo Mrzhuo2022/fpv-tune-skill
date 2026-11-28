@@ -1,0 +1,180 @@
+{
+  "meta": {
+    "baseline": "Betaflight 4.5 defaults (tuned for 5-inch freestyle by the firmware team)",
+    "note": "Start-point profiles matched by frame size range + flying style. Values override firmware defaults; empty overrides mean 'fly the defaults'."
+  },
+  "profiles": [
+    {
+      "id": "whoop",
+      "name_zh": "Tiny Whoop / 室内小圈机",
+      "match": {
+        "styles": [
+          "whoop"
+        ]
+      },
+      "numeric_reference": false,
+      "notes": [
+        "从厂商对应尺寸、马达和电池规格的调校起步。",
+        "擦圈、桨弯、电池压降和护圈共振都可能表现为油门抖动。先观察故障是否随电池或桨改变。"
+      ]
+    },
+    {
+      "id": "cinewhoop",
+      "name_zh": "Cinewhoop / 涵道电影机",
+      "match": {
+        "styles": [
+          "cinewhoop"
+        ]
+      },
+      "numeric_reference": false,
+      "notes": [
+        "按实际载荷和重心建立基线，检查桨与涵道间隙、护圈固定和摄像头减震。",
+        "画面果冻可同时检查录像和陀螺仪日志，分别确认相机隔振和机体振动。"
+      ]
+    },
+    {
+      "id": "toothpick",
+      "name_zh": "牙签机 / 超轻小机",
+      "match": {"frame_min_in": 0, "frame_max_in": 2.75, "styles": []},
+      "overrides": {
+        "gyro_lpf1_dyn_max_hz": 500,
+        "dyn_notch_min_hz": 90
+      },
+      "reasons": {
+        "gyro_lpf1_dyn_max_hz": "小桨齿距细、噪声频段偏高，保持较宽的动态低通上限",
+        "dyn_notch_min_hz": "轻机身结构共振频率高，陷波下限可上移以释放低频响应"
+      },
+      "notes": [
+        "牙签机惯量极小，默认 PID 已足够甚至偏保守，先默认起飞再谈调参",
+        "切勿套用 5/7 寸预设：大机 PID 值会让小机疯狂振荡"
+      ]
+    },
+    {
+      "id": "3in-freestyle",
+      "name_zh": "3-4寸 花飞/室内机",
+      "match": {"frame_min_in": 2.75, "frame_max_in": 4.5, "styles": []},
+      "overrides": {
+        "dyn_notch_min_hz": 90
+      },
+      "reasons": {
+        "dyn_notch_min_hz": "小机架共振频率高于 5 寸，陷波下限可略上移"
+      },
+      "notes": [
+        "3 寸机默认值通常即可飞好，优先确认双向 DShot + RPM 滤波开启",
+        "室内机炸机频繁，参数宁稳勿激进"
+      ]
+    },
+    {
+      "id": "5in-freestyle",
+      "name_zh": "5寸 花飞机（固件默认调校基准）",
+      "match": {"frame_min_in": 4.5, "frame_max_in": 6.1, "styles": ["freestyle"]},
+      "overrides": {},
+      "reasons": {},
+      "notes": [
+        "Betaflight 默认 PID/滤波就是按 5 寸花飞机优化的：直接默认起飞",
+        "核对桨和电机，使用 RPM 滤波时确认电调支持双向 DShot",
+        "默认飞起来已经很好时，不要为了调参而调参"
+      ]
+    },
+    {
+      "id": "5in-race",
+      "name_zh": "5-6寸 竞速机",
+      "match": {"frame_min_in": 4.5, "frame_max_in": 6.1, "styles": ["race"]},
+      "overrides": {
+        "roll_p_gain": 48, "pitch_p_gain": 50,
+        "roll_i_gain": 85, "pitch_i_gain": 88,
+        "tpa_rate": 70
+      },
+      "reasons": {
+        "roll_p_gain": "竞速需要更锐利的响应",
+        "pitch_p_gain": "竞速需要更锐利的响应",
+        "roll_i_gain": "高速直线上姿态保持要求更高",
+        "pitch_i_gain": "高速直线上姿态保持要求更高",
+        "tpa_rate": "竞速全程大油门，更强的 TPA 抑制高速振荡"
+      },
+      "notes": [
+        "停桨断电后检查电机温度，发烫时先排查原因",
+        "先在花飞默认上飞顺了，再逐步加激进"
+      ]
+    },
+    {
+      "id": "7in-longrange",
+      "name_zh": "6–8 寸长航程与大桨四轴",
+      "match": {"frame_min_in": 6.1, "frame_max_in": 8.5, "styles": []},
+      "overrides": {
+        "roll_p_gain": 38, "pitch_p_gain": 40,
+        "roll_d_gain": 46, "pitch_d_gain": 52,
+        "d_min_roll": 34, "d_min_pitch": 40,
+        "roll_i_gain": 75, "pitch_i_gain": 78,
+        "dyn_notch_min_hz": 60,
+        "tpa_rate": 60
+      },
+      "reasons": {
+        "roll_p_gain": "大桨大惯量，P 过高必振荡，按经验下调 ~15%",
+        "pitch_p_gain": "同横滚",
+        "roll_d_gain": "大机架柔性共振需要更强 D 抑制",
+        "pitch_d_gain": "同横滚",
+        "d_min_roll": "动态 D 下限随全量 D 同步上调",
+        "d_min_pitch": "同横滚",
+        "roll_i_gain": "大惯量本身姿态保持容易，I 略降更跟手",
+        "pitch_i_gain": "同横滚",
+        "dyn_notch_min_hz": "7寸机架共振频率低（40-80Hz），陷波下限必须下移才能跟踪到",
+        "tpa_rate": "巡航油门平稳，TPA 适中即可"
+      },
+      "notes": [
+        "7寸+ 与 5寸是两个世界：直接套 5寸参数是炸机经典原因",
+        "长航程优先稳定与效率，PID 宁保守；失控多发生在低电量回航时（电压跌→RPM降→滤波失配）",
+        "首飞建议先在视线内悬停+慢速航线验证，确认无振荡再远航"
+      ]
+    },
+    {
+      "id": "cinematic",
+      "name_zh": "电影级顺滑调校",
+      "match": {"frame_min_in": 2.75, "frame_max_in": 8.5, "styles": ["cinematic"]},
+      "overrides": {
+        "feedforward_smooth_factor": 75,
+        "tpa_rate": 55
+      },
+      "reasons": {
+        "feedforward_smooth_factor": "更高的前馈平滑让镜头运动更顺",
+        "tpa_rate": "柔和的油门衰减曲线适合平稳飞行"
+      },
+      "notes": [
+        "电影机首重平滑与可靠：默认值+顺滑前馈已经很好",
+        "载重（相机）变化大时重心务必居中，重心对画面抖动的影响大于参数"
+      ]
+    },
+    {
+      "id": "heavy-lift",
+      "name_zh": "大桨或重载四轴",
+      "match": {
+        "frame_min_in": 8.5,
+        "frame_max_in": 20.0,
+        "styles": []
+      },
+      "numeric_reference": false,
+      "notes": [
+        "按实际载荷、桨径、电机和电池记录基线，先检查重心、电源压降和机架刚性。",
+        "首轮以悬停和轻动作检查为主，有可比日志后再评估振动与响应。"
+      ]
+    },
+    {
+      "id": "midrange-quad",
+      "name_zh": "中尺寸四轴通用检查",
+      "match": {
+        "frame_min_in": 4.5,
+        "frame_max_in": 6.1,
+        "styles": []
+      },
+      "numeric_reference": false,
+      "notes": [
+        "按当前机型、用途和载荷核对厂商配置。提供黑盒与当前档位 dump 可进一步分析。"
+      ]
+    }
+  ],
+  "fallback": {"id": "generic-quad", "name_zh": "四轴通用检查", "numeric_reference": false,
+    "notes": ["确认机型、桨径和用途，从厂商调校或现用配置建立基线。"]},
+  "specialty": {"id": "specialty-airframe", "name_zh": "特殊机型专项排查", "numeric_reference": false,
+    "notes": ["核对混控、电机布局或舵面、飞行模式和厂商调校。可用日志辅助定位。"]},
+  "typical_auw_g": {"1": 40, "2": 100, "3": 250, "4": 400, "5": 650, "6": 850, "7": 1100, "8": 1400, "10": 2000}
+}
